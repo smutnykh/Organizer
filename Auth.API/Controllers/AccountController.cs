@@ -1,0 +1,85 @@
+﻿using Auth.API.DataAccessLayer.Entities;
+using Auth.API.DataAccessLayer.Interfaces;
+using Auth.API.DTOs;
+using Auth.API.Services;
+using AutoMapper;
+using FluentValidation;
+using Microsoft.AspNetCore.Mvc;
+
+namespace Auth.API.Controllers
+{
+	[Route("[controller]")]
+	[ApiController]
+	public class AccountController : ControllerBase
+	{
+		private readonly IMapper _mapper;
+		private readonly IValidator<OrganizerUserLoginDTO> _loginValidator;
+		private readonly IValidator<OrganizerUserRegisterDTO> _registrationValidator;
+
+		private readonly TokenService _tokenService;
+		private readonly UserService _userService;
+
+		private readonly IOrganizerUserRepository _organizerUserRepository;
+
+		public AccountController(
+			IMapper mapper,
+			IValidator<OrganizerUserLoginDTO> loginValidator,
+			IValidator<OrganizerUserRegisterDTO> registrationValidator,
+			TokenService tokenService,
+			UserService userService,
+			IOrganizerUserRepository organizerUserRepository)
+		{
+			_mapper = mapper;
+			_loginValidator = loginValidator;
+			_registrationValidator = registrationValidator;
+			_tokenService = tokenService;
+			_userService = userService;
+			_organizerUserRepository = organizerUserRepository;
+		}
+
+		[HttpPost]
+		[Route("register")]
+		public async Task<IActionResult> Register([FromForm] OrganizerUserRegisterDTO dto)
+		{
+			var validationResult = await _registrationValidator.ValidateAsync(dto);
+
+			if (!validationResult.IsValid)
+				return BadRequest(validationResult.ToDictionary());
+
+			var user = _mapper.Map<OrganizerUser>(dto);
+
+			var userResult = await _userService.RegisterUserAsync(user, dto.Password, "user");
+
+			return !userResult.Succeeded ? new BadRequestObjectResult(userResult) : StatusCode(201);
+		}
+
+		[HttpPost]
+		[Route("login")]
+		public async Task<IActionResult> Login([FromForm] OrganizerUserLoginDTO dto)
+		{
+			var validationResult = await _loginValidator.ValidateAsync(dto);
+
+			if (!validationResult.IsValid)
+				return BadRequest(validationResult.ToDictionary());
+
+			var user = _organizerUserRepository.GetUserByUsername(dto.Username);
+
+			if (user == null)
+				return BadRequest("Wrong username");
+
+			var logInResult = await _userService.LoginUserAsync(dto.Username, dto.Password);
+
+			if (!logInResult.Succeeded)
+				return new BadRequestObjectResult(logInResult);
+
+			var token = _tokenService.GenerateToken(user.Id, dto.Username);
+			var refreshToken = _tokenService.GenerateRefreshToken();
+
+			user.RefreshToken = refreshToken;
+			user.RefreshTokenExpireAt = DateTime.UtcNow.AddDays(_tokenService.GetRefreshTokenLifetimeDays());
+			_organizerUserRepository.Update(user);
+
+			return Ok(new { token, refreshToken });
+		}
+	}
+}
