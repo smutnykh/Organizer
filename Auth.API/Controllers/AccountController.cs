@@ -15,6 +15,7 @@ namespace Auth.API.Controllers
 		private readonly IMapper _mapper;
 		private readonly IValidator<OrganizerUserLoginDTO> _loginValidator;
 		private readonly IValidator<OrganizerUserRegisterDTO> _registrationValidator;
+		private readonly IValidator<RefreshTokenDTO> _refreshtokenValidator;
 
 		private readonly TokenService _tokenService;
 		private readonly UserService _userService;
@@ -25,6 +26,7 @@ namespace Auth.API.Controllers
 			IMapper mapper,
 			IValidator<OrganizerUserLoginDTO> loginValidator,
 			IValidator<OrganizerUserRegisterDTO> registrationValidator,
+			IValidator<RefreshTokenDTO> refreshTokenValidator,
 			TokenService tokenService,
 			UserService userService,
 			IOrganizerUserRepository organizerUserRepository)
@@ -32,6 +34,7 @@ namespace Auth.API.Controllers
 			_mapper = mapper;
 			_loginValidator = loginValidator;
 			_registrationValidator = registrationValidator;
+			_refreshtokenValidator = refreshTokenValidator;
 			_tokenService = tokenService;
 			_userService = userService;
 			_organizerUserRepository = organizerUserRepository;
@@ -64,7 +67,7 @@ namespace Auth.API.Controllers
 
 			var user = _organizerUserRepository.GetUserByUsername(dto.Username);
 
-			if (user == null)
+			if (user is null)
 				return BadRequest("Wrong username");
 
 			var logInResult = await _userService.LoginUserAsync(dto.Username, dto.Password);
@@ -77,7 +80,38 @@ namespace Auth.API.Controllers
 
 			user.RefreshToken = refreshToken;
 			user.RefreshTokenExpireAt = DateTime.UtcNow.AddDays(_tokenService.GetRefreshTokenLifetimeDays());
-			_organizerUserRepository.Update(user);
+			await _organizerUserRepository.UpdateAsync(user);
+
+			return Ok(new { token, refreshToken });
+		}
+
+		[HttpPost]
+		[Route("refresh-token")]
+		public async Task<IActionResult> RefreshToken(RefreshTokenDTO dto)
+		{
+			var validationResult = await _refreshtokenValidator.ValidateAsync(dto);
+
+			if (!validationResult.IsValid)
+				return BadRequest(validationResult.ToDictionary());
+
+			var principal = _tokenService.GetPrincipalFromExpiredToken(dto.Token);
+			var username = principal.Identity.Name;
+
+			var user = _organizerUserRepository.GetUserByUsername(username);
+
+			if (user is null 
+				|| user.RefreshToken is null
+				|| user.RefreshTokenExpireAt <= DateTime.UtcNow)
+			{
+				return BadRequest("Invalid refresh token");
+			}
+
+			var token = _tokenService.GenerateToken(user.Id, username);
+			var refreshToken = _tokenService.GenerateRefreshToken();
+
+			user.RefreshToken = refreshToken;
+			user.RefreshTokenExpireAt = DateTime.UtcNow.AddDays(_tokenService.GetRefreshTokenLifetimeDays());
+			await _organizerUserRepository.UpdateAsync(user);
 
 			return Ok(new { token, refreshToken });
 		}

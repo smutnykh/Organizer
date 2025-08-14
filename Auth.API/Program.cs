@@ -4,6 +4,7 @@ using Auth.API.DataAccessLayer.Interfaces;
 using Auth.API.DataAccessLayer.Repositories;
 using Auth.API.DTOs;
 using Auth.API.FluentValidators.OrganizerUser;
+using Auth.API.FluentValidators.RefreshToken;
 using Auth.API.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
@@ -38,6 +39,7 @@ builder.Services.AddAutoMapper(typeof(Program));
 
 builder.Services.AddScoped<IValidator<OrganizerUserRegisterDTO>, OrganizerUserRegisterValidator>();
 builder.Services.AddScoped<IValidator<OrganizerUserLoginDTO>, OrganizerUserLoginValidator>();
+builder.Services.AddScoped<IValidator<RefreshTokenDTO>, RefreshTokenValidator>();
 
 //Configure jwt and cookies
 byte[] key = Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]);
