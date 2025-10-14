@@ -42,14 +42,14 @@ namespace Auth.API.Services
 			return tokenHandler.WriteToken(token);
 		}
 
-		public ClaimsPrincipal GetPrincipalFromExpiredToken(string token)
+		public ClaimsPrincipal GetPrincipalFromToken(string token, bool validateLifetime = false)
 		{
 			var tokenValidationParameters = new TokenValidationParameters
 			{
 				ValidateAudience = false,
 				ValidateIssuer = true,
 				ValidIssuer = _configuration.GetSection("Jwt")["Issuer"],
-				ValidateLifetime = false,
+				ValidateLifetime = validateLifetime,
 				ValidateIssuerSigningKey = true,
 				IssuerSigningKey = new SymmetricSecurityKey(_secureKey)
 			};

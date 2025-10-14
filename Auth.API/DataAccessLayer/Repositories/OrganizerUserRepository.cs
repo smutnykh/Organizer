@@ -1,5 +1,6 @@
 ﻿using Auth.API.DataAccessLayer.Entities;
 using Auth.API.DataAccessLayer.Interfaces;
+using Microsoft.EntityFrameworkCore;
 
 namespace Auth.API.DataAccessLayer.Repositories
 {
@@ -9,9 +10,9 @@ namespace Auth.API.DataAccessLayer.Repositories
 		{
 		}
 
-		public OrganizerUser GetUserByUsername(string username)
+		public async Task<OrganizerUser> GetUserByUsernameAsync(string username)
 		{
-			return _entities.SingleOrDefault(x => x.UserName == username);
+			return await _entities.SingleOrDefaultAsync(x => x.UserName == username);
 		}
 	}
 }

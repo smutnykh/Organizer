@@ -9,6 +9,7 @@ namespace Auth.API.AutoMapperProfiles
 		public OrganizerUserProfile()
 		{
 			CreateMap<OrganizerUserRegisterDTO, OrganizerUser>();
+			CreateMap<OrganizerUser, OrganizerUserDTO>();
 		}
 	}
 }

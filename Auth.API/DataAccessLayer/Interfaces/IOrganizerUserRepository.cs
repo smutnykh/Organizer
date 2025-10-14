@@ -4,6 +4,6 @@ namespace Auth.API.DataAccessLayer.Interfaces
 {
 	public interface IOrganizerUserRepository : IRepository<OrganizerUser> 
 	{
-		OrganizerUser GetUserByUsername(string username);
+		Task<OrganizerUser> GetUserByUsernameAsync(string username);
 	}
 }

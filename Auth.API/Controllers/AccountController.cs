@@ -4,7 +4,6 @@ using Auth.API.DTOs;
 using Auth.API.Services;
 using AutoMapper;
 using FluentValidation;
-using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Auth.API.Controllers
@@ -66,7 +65,7 @@ namespace Auth.API.Controllers
 			if (!validationResult.IsValid)
 				return BadRequest(validationResult.ToDictionary());
 
-			var user = _organizerUserRepository.GetUserByUsername(dto.Username);
+			var user = await _organizerUserRepository.GetUserByUsernameAsync(dto.Username);
 
 			if (user is null)
 				return BadRequest("Wrong username or password");
@@ -97,10 +96,10 @@ namespace Auth.API.Controllers
 			if (!validationResult.IsValid)
 				return BadRequest(validationResult.ToDictionary());
 
-			var principal = _tokenService.GetPrincipalFromExpiredToken(dto.Token);
+			var principal = _tokenService.GetPrincipalFromToken(dto.Token);
 			var username = principal.Identity.Name;
 
-			var user = _organizerUserRepository.GetUserByUsername(username);
+			var user = await _organizerUserRepository.GetUserByUsernameAsync(username);
 
 			if (user is null
 				|| user.RefreshToken is null
@@ -117,6 +116,22 @@ namespace Auth.API.Controllers
 			await _organizerUserRepository.UpdateAsync(user);
 
 			return Ok(new { token, refreshToken });
+		}
+
+		[HttpGet]
+		[Route("me")]
+		public async Task<IActionResult> GetAuthUser(string token)
+		{
+			if (string.IsNullOrEmpty(token))
+				return BadRequest("Invalid token");
+
+			var principal = _tokenService.GetPrincipalFromToken(token, true);
+			var username = principal.Identity.Name;
+
+			var user = await _organizerUserRepository.GetUserByUsernameAsync(username);
+
+			var userDTO = _mapper.Map<OrganizerUserDTO>(user);
+			return Ok(userDTO);
 		}
 	}
 }
