@@ -1,5 +1,4 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.Extensions.DependencyInjection;
 using Microsoft.IdentityModel.Tokens;
 using System.Text;
 
@@ -16,21 +15,28 @@ builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
 		{
 			ValidateAudience = false,
 			ValidateIssuer = true,
-			//Fix issuer magic string
-			ValidIssuer = "auth.api",
+			ValidIssuer = builder.Configuration.GetSection("Jwt")["Issuer"],
 			ValidateLifetime = true,
-			//Remove it
-			ClockSkew = TimeSpan.Zero,
 			ValidateIssuerSigningKey = true,
-			//Fix key magic string
 			// Signing keys are automatically fetched from Authority if it's OpenID compliant
-			IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes("UUUY8!bj[:<%wuB37$=2Qzr@K})eL;f+./AHX59D^V',"))
-		};
+			IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration.GetSection("Jwt")["Key"]))
+		}; 
 	});
+
+builder.Services.AddCors(options =>
+{
+	options.AddPolicy("AllowOrigin", policy =>
+	{
+		policy.AllowAnyMethod()
+			  .AllowAnyHeader()
+			  .WithOrigins("http://localhost:5173");
+	});
+});
 
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+app.UseCors("AllowOrigin");
 
 app.UseHttpsRedirection();
 

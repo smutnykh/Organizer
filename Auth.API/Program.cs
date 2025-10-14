@@ -9,11 +9,8 @@ using Auth.API.Services;
 using FluentValidation;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
-using System.Text;
 
 var builder = WebApplication.CreateBuilder(args);
-
-// Add services to the container.
 
 builder.Services.AddControllers();
 
@@ -23,6 +20,7 @@ builder.Services.AddDbContext<AuthDbContext>(options =>
 builder.Services.AddIdentity<OrganizerUser, IdentityRole>(
 	options =>
 	{
+		options.User.RequireUniqueEmail = true;
 		options.Password.RequireDigit = false;
 		options.Password.RequireLowercase = false;
 		options.Password.RequireUppercase = false;
@@ -30,6 +28,16 @@ builder.Services.AddIdentity<OrganizerUser, IdentityRole>(
 		options.Password.RequiredLength = 6;
 	})
 	.AddEntityFrameworkStores<AuthDbContext>();
+
+builder.Services.AddCors(options =>
+{
+	options.AddPolicy("AllowOrigin", policy =>
+	{
+		policy.AllowAnyMethod()
+			  .AllowAnyHeader()
+			  .WithOrigins("http://localhost:5173");
+	});
+});
 
 builder.Services.AddScoped<IOrganizerUserRepository, OrganizerUserRepository>();
 builder.Services.AddScoped<UserService>();
@@ -42,7 +50,7 @@ builder.Services.AddScoped<IValidator<OrganizerUserLoginDTO>, OrganizerUserLogin
 builder.Services.AddScoped<IValidator<RefreshTokenDTO>, RefreshTokenValidator>();
 
 //Configure jwt and cookies
-byte[] key = Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]);
+//byte[] key = Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]);
 
 //builder.Services.AddAuthentication()
 //	.AddJwtBearer(options =>
@@ -61,6 +69,8 @@ byte[] key = Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]);
 var app = builder.Build();
 
 // Configure the HTTP request pipeline.
+
+app.UseCors("AllowOrigin");
 
 app.UseHttpsRedirection();
 

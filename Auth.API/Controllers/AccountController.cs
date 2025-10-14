@@ -4,6 +4,7 @@ using Auth.API.DTOs;
 using Auth.API.Services;
 using AutoMapper;
 using FluentValidation;
+using Microsoft.AspNetCore.Http.HttpResults;
 using Microsoft.AspNetCore.Mvc;
 
 namespace Auth.API.Controllers
@@ -53,7 +54,7 @@ namespace Auth.API.Controllers
 
 			var userResult = await _userService.RegisterUserAsync(user, dto.Password, "user");
 
-			return !userResult.Succeeded ? new BadRequestObjectResult(userResult) : StatusCode(201);
+			return !userResult.Succeeded ? BadRequest(userResult.Errors.Select(x => x.Description)) : StatusCode(201);
 		}
 
 		[HttpPost]
@@ -68,12 +69,12 @@ namespace Auth.API.Controllers
 			var user = _organizerUserRepository.GetUserByUsername(dto.Username);
 
 			if (user is null)
-				return BadRequest("Wrong username");
+				return BadRequest("Wrong username or password");
 
 			var logInResult = await _userService.LoginUserAsync(dto.Username, dto.Password);
 
 			if (!logInResult.Succeeded)
-				return new BadRequestObjectResult(logInResult);
+				return BadRequest("Wrong username or password");
 
 			var token = _tokenService.GenerateToken(user.Id, dto.Username);
 			var refreshToken = _tokenService.GenerateRefreshToken();
@@ -84,6 +85,8 @@ namespace Auth.API.Controllers
 
 			return Ok(new { token, refreshToken });
 		}
+
+		//To do: Implement logout
 
 		[HttpPost]
 		[Route("refresh-token")]
@@ -99,7 +102,7 @@ namespace Auth.API.Controllers
 
 			var user = _organizerUserRepository.GetUserByUsername(username);
 
-			if (user is null 
+			if (user is null
 				|| user.RefreshToken is null
 				|| user.RefreshTokenExpireAt <= DateTime.UtcNow)
 			{

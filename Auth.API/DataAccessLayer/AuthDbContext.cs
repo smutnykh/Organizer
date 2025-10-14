@@ -19,16 +19,16 @@ namespace Auth.API.DataAccessLayer
 			// Seeding initial data
 			// Was added to db while AddRoles migration
 
-			var userRole = new IdentityRole("User");
-			userRole.NormalizedName = "USER";
+			//var userRole = new IdentityRole("User");
+			//userRole.NormalizedName = "USER";
 
-			var adminRole = new IdentityRole("Admin");
-			adminRole.NormalizedName = "ADMIN";
+			//var adminRole = new IdentityRole("Admin");
+			//adminRole.NormalizedName = "ADMIN";
 
-			modelBuilder.Entity<IdentityRole>().HasData(
-				userRole,
-				adminRole
-			);
+			//modelBuilder.Entity<IdentityRole>().HasData(
+			//	userRole,
+			//	adminRole
+			//);
 
 			base.OnModelCreating(modelBuilder);
 		}

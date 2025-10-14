@@ -49,10 +49,8 @@ namespace Auth.API.Services
 				ValidateAudience = false,
 				ValidateIssuer = true,
 				ValidIssuer = _configuration.GetSection("Jwt")["Issuer"],
-				ValidateLifetime = true,
+				ValidateLifetime = false,
 				ValidateIssuerSigningKey = true,
-				//Remove it
-				ClockSkew = TimeSpan.Zero,
 				IssuerSigningKey = new SymmetricSecurityKey(_secureKey)
 			};
 
