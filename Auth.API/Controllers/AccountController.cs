@@ -85,7 +85,7 @@ namespace Auth.API.Controllers
 			return Ok(new { token, refreshToken });
 		}
 
-		//To do: Implement logout
+		// To do: Implement logout
 
 		[HttpPost]
 		[Route("refresh-token")]

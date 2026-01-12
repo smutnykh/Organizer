@@ -21,11 +21,11 @@ namespace Redis.API.Services
 
 			await foreach (var key in server.KeysAsync(pattern: pattern))
 			{
-				//Note: need this because redis automatically wraps my string data with hash data
-				//and creating some keys like redis-api:user:1:expires with some metadata
+				// Note: need this because redis automatically wraps my string data with hash data
+				// and creating some keys like redis-api:user:1:expires with some metadata
 				var hashEntries = await db.HashGetAllAsync(key);
 
-				//Note: record stores in key named "data"
+				// Note: record stores in key named "data"
 				var value = hashEntries.Where( x => x.Name == "data").Single().Value;
 
 				if (value.IsNullOrEmpty)

@@ -23,7 +23,7 @@ builder.Services.AddStackExchangeRedisCache(options =>
 	options.InstanceName = "redis-api:";
 });
 
-//Note: don't use in the production code. Used only to download all redis data for demo
+// Note: don't use in the production code. Used only to download all redis data for demo
 builder.Services.AddSingleton<IConnectionMultiplexer>(
 	ConnectionMultiplexer.Connect(builder.Configuration.GetConnectionString("RedisCacheConnection"))
 );
