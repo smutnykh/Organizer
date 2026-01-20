@@ -85,7 +85,7 @@ namespace Auth.API.Controllers
 			return Ok(new { token, refreshToken });
 		}
 
-		// To do: Implement logout
+		// To do: Implement logout (it is stateless, so delete tokens from client is enough)
 
 		[HttpPost]
 		[Route("refresh-token")]
@@ -103,6 +103,7 @@ namespace Auth.API.Controllers
 
 			if (user is null
 				|| user.RefreshToken is null
+				|| user.RefreshToken != dto.RefreshToken
 				|| user.RefreshTokenExpireAt <= DateTime.UtcNow)
 			{
 				return BadRequest("Invalid refresh token");
