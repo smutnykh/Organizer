@@ -35,7 +35,10 @@ builder.Services.AddCors(options =>
 	{
 		policy.AllowAnyMethod()
 			  .AllowAnyHeader()
-			  .WithOrigins("http://localhost:5173");
+			  //Vue client
+			  .WithOrigins("http://localhost:5173")
+			  //Blazor app
+			  .WithOrigins("https://localhost:7219");
 	});
 });
 

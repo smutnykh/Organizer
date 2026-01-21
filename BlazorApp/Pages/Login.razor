@@ -1,0 +1,68 @@
+﻿@page "/login"
+@layout LoginLayout
+@using System.ComponentModel.DataAnnotations
+@using BlazorApp.Models
+@inject NavigationManager NavigationManager
+@inject IAuthenticationService AuthenticationService
+
+<FluentEditForm Model=@loginModel OnValidSubmit=HandleLogin OnInvalidSubmit=HandleInvalidLogin>
+	<DataAnnotationsValidator />
+
+	<h5 class="text-center card-title">Login</h5>
+
+	<FluentTextField Class="w-100"
+					 Label="Username"
+					 @bind-Value="loginModel.Username" />
+
+	<ValidationMessage For="(() => loginModel.Username)"></ValidationMessage>
+
+	<FluentTextField Class="w-100"
+					 Label="Password"
+					 TextFieldType="TextFieldType.Password"
+					 Autocomplete="off"
+					 @bind-Value="loginModel.Password" />
+
+	<ValidationMessage For="(() => loginModel.Password)"></ValidationMessage>
+
+	<div>
+		<FluentButton Class="mt-2" Appearance="Appearance.Accent" Type="ButtonType.Submit">
+			Login
+		</FluentButton>
+	</div>
+
+	@if (!string.IsNullOrEmpty(error))
+	{
+		<div class="alert alert-danger mt-3 mb-0">@error</div>
+	}
+</FluentEditForm>
+
+@code {
+	[SupplyParameterFromQuery]
+	public string returnUrl { get; set; }
+
+	private LoginRequest loginModel = new();
+	private string error;
+
+	private async Task HandleLogin()
+	{
+		try
+		{
+			await AuthenticationService.Login(loginModel.Username, loginModel.Password);
+
+			if (!string.IsNullOrWhiteSpace(returnUrl))
+				NavigationManager.NavigateTo(returnUrl, true);
+			else
+				NavigationManager.NavigateTo("/", true);
+		}
+		catch (Exception ex)
+		{
+			error = ex.Message;
+			StateHasChanged();
+		}
+	}
+
+	private void HandleInvalidLogin()
+	{
+		Console.WriteLine("Invalid login");
+	}
+}
