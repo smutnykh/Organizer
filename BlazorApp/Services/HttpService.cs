@@ -2,12 +2,15 @@
 using System.Net;
 using System.Net.Http.Headers;
 using System.Net.Http.Json;
+using System.Text.Json;
+using System.Text;
 
 namespace BlazorApp.Services
 {
 	public interface IHttpService
 	{
 		Task<T> GetAsync<T>(string url);
+		Task<T> PostAsync<T>(string url, object payload);
 		Task<T> PostFormAsync<T>(string url, HttpContent payload);
 	}
 	public class HttpService : IHttpService
@@ -33,6 +36,14 @@ namespace BlazorApp.Services
 			return await SendAsync<T>(request);
 		}
 
+		public async Task<T> PostAsync<T>(string uri, object payload)
+		{
+			var request = new HttpRequestMessage(HttpMethod.Post, uri);
+			request.Content = new StringContent(JsonSerializer.Serialize(payload), Encoding.UTF8, "application/json");
+
+			return await SendAsync<T>(request);
+		}
+
 		public async Task<T> PostFormAsync<T>(string uri, HttpContent form)
 		{
 			var request = new HttpRequestMessage(HttpMethod.Post, uri);
@@ -51,7 +62,7 @@ namespace BlazorApp.Services
 			using var response = await client.SendAsync(request);
 
 			// Question: not sure if we should handle redirection here
-			if(response.StatusCode == HttpStatusCode.Unauthorized)
+			if (response.StatusCode == HttpStatusCode.Unauthorized)
 			{
 				_navigationManager.NavigateTo("/login");
 				return default;
@@ -61,6 +72,12 @@ namespace BlazorApp.Services
 			{
 				var error = await response.Content.ReadAsStringAsync();
 				throw new Exception(error);
+			}
+
+			if (response.StatusCode == HttpStatusCode.NoContent ||
+				response.Content.Headers.ContentLength == 0)
+			{
+				return default;
 			}
 
 			return await response.Content.ReadFromJsonAsync<T>();

@@ -17,6 +17,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "RabbitMqCustomerService.API
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "BlazorApp", "BlazorApp\BlazorApp.csproj", "{D4232B36-F3B8-4EB6-A612-54A64CBBBEF6}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Todo.API", "Todo.API\Todo.API.csproj", "{98747F6B-0383-4A16-9D6D-9DBDCD8D4A19}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -51,6 +53,10 @@ Global
 		{D4232B36-F3B8-4EB6-A612-54A64CBBBEF6}.Debug|Any CPU.Build.0 = Debug|Any CPU
 		{D4232B36-F3B8-4EB6-A612-54A64CBBBEF6}.Release|Any CPU.ActiveCfg = Release|Any CPU
 		{D4232B36-F3B8-4EB6-A612-54A64CBBBEF6}.Release|Any CPU.Build.0 = Release|Any CPU
+		{98747F6B-0383-4A16-9D6D-9DBDCD8D4A19}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{98747F6B-0383-4A16-9D6D-9DBDCD8D4A19}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{98747F6B-0383-4A16-9D6D-9DBDCD8D4A19}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{98747F6B-0383-4A16-9D6D-9DBDCD8D4A19}.Release|Any CPU.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

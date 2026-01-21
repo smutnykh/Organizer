@@ -7,8 +7,8 @@ namespace BlazorApp.Services
 {
 	public interface IAuthenticationService
 	{
-		Task Login(string username, string password);
-		Task Logout();
+		Task LoginAsync(string username, string password);
+		Task LogoutAsync();
 	}
 
 	public class AuthenticationService : IAuthenticationService
@@ -31,7 +31,7 @@ namespace BlazorApp.Services
 			_jwtAuthenticationStateProvider = (JwtAuthenticationStateProvider)authenticationStateProvider;
 		}
 
-		public async Task Login(string username, string password)
+		public async Task LoginAsync(string username, string password)
 		{
 			var formData = new Dictionary<string, string>
 			{
@@ -47,7 +47,7 @@ namespace BlazorApp.Services
 			_jwtAuthenticationStateProvider.NotifyAuthenticationState();
 		}
 
-		public async Task Logout()
+		public async Task LogoutAsync()
 		{
 			await _localStorageService.RemoveItemAsync("access_token");
 

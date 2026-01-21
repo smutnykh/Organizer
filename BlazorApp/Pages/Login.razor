@@ -47,7 +47,7 @@
 	{
 		try
 		{
-			await AuthenticationService.Login(loginModel.Username, loginModel.Password);
+			await AuthenticationService.LoginAsync(loginModel.Username, loginModel.Password);
 
 			if (!string.IsNullOrWhiteSpace(returnUrl))
 				NavigationManager.NavigateTo(returnUrl, true);
