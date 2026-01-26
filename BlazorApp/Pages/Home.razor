@@ -12,7 +12,7 @@
 @code {
 	private async Task CreateTodo()
 	{
-		var title = "Title " + DateTime.Now.ToString();
+		var title = "Title " + DateTime.UtcNow.ToString();
 
 		try
 		{
